@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Beacon Trust Banking"
+description = "A full-stack banking portal with a public website, customer accounts, transparent admin corrections, transaction audit history, and a Node API backed by PostgreSQL."
+version = "1.0.0"
+id = "artifacts/beacon-trust-app"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20323
+
+[services.development]
+run = "pnpm --filter @workspace/beacon-trust-app run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/beacon-trust-app", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/beacon-trust-app/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20323"
+BASE_PATH = "/"

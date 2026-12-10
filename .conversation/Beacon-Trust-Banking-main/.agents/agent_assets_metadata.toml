@@ -1,0 +1,26 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "BE8WpX70OknjONvXEXb1W"
+uri = "file://beacon-trust-frontend.zip"
+type = "unspecified"
+title = "Beacon Trust Frontend — GO54 Ready"
+description = "Production build of the Beacon Trust frontend. Upload to GO54, then edit config.js to point to your Replit API URL."
+logical_id = "b4a3fdb1-15bb-47e0-80f5-0af7c8e668f9"
+
+[[outputs]]
+id = "r1c3wd029uUxLYluYiqwM"
+uri = "file://beacon-trust-dist.zip"
+type = "unspecified"
+title = "Beacon Trust Frontend — Production Build"
+description = "Notifications removed, meta descriptions cleaned. Upload dist/public/ contents to your web host."
+logical_id = "d9aaaeff-fcb3-49d4-a6af-93960c8260a6"
+
+[[outputs]]
+id = "fZMa_WYZLnsTjCxqO57k_"
+uri = "file://db-backup.json"
+type = "unspecified"
+title = "Database Backup"
+description = "Full export of all admins, customers, and accounts from Neon. Use this to restore data after testing."
+logical_id = "f5413832-c654-4c07-a07b-d4f89925ae40"

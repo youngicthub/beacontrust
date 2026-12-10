@@ -1,0 +1,131 @@
+then I want the hosting to get started.
+
+Frontend elsewhere — build the frontend dist and host it separately, using VITE_API_BASE_URL= secure-connect-gateway--Beacon-Trust.replit.app so it calls back to Replit for the API
+
+27 minutes ago
+Building the frontend application
+
+Building the frontend application
+Let me check the API client and Vite config to understand how to wire in the production URL:
+
+
+3 actions
+The API client already supports VITE_API_BASE_URL. I'll bake the production URL in, build the dist, and package it for download — all in one go:
+
+
+2 actions
+Build succeeded. Now let me zip the dist and fix the API CORS to accept requests from any external domain:
+
+
+3 actions
+The CORS and cookie config is already perfect for cross-origin use (origin: true, sameSite: 'none' in production). Now let me present the ZIP for download:
+
+Couldn't present Beacon Trust Frontend — ready to host: File path "/tmp/beacon-trust-frontend.zip" must be workspace-relative; absolute paths outside the workspace are not surfaced in the Library.
+
+3 actions
+
+Beacon Trust Frontend — ready to host
+File
+Providing deployment instructions
+
+Providing deployment instructions
+The frontend dist is ready to download from the card above. Here's exactly what to do next:
+
+Step 1 — Deploy the API (Replit side)
+
+Click the Publish button in Replit. The API will go live at secure-connect-gateway--Beacon-Trust.replit.app/api — exactly the URL already baked into the frontend build.
+
+Step 2 — Host the frontend ZIP
+
+Upload the contents of the ZIP to any static host. Recommended options:
+
+Host	Steps
+Netlify	Drop the unzipped folder onto app.netlify.com → Deploy manually. Add a _redirects file: /* /index.html 200
+Vercel	vercel --prod from the unzipped folder, or drag-drop on the dashboard
+Cloudflare Pages	Create a Pages project → upload the folder
+Any cPanel/FTP host	Upload all files to public_html/ and make sure 404 → index.html
+Important for Netlify/Vercel/CF Pages: add a rewrite rule so all routes (/*) serve index.html — otherwise deep links like /login return 404.
+
+Step 3 — Point your custom domain
+
+In your static host's settings, add your domain (e.g. beacontrust.online). Then in your DNS panel set:
+
+A or CNAME record pointing to whatever IP/hostname your host gives you
+That's it. Frontend on your domain → calls the API at secure-connect-gateway--Beacon-Trust.replit.app/api → sessions persist cross-origin via the SameSite=None; Secure cookie already configured.
+
+
+3 actions
+Everything looks healthy. The deployment logs confirm:
+
+API server started and connected to Neon (DB schema ready)
+/api/auth/me returning 401 — correct behaviour for a logged-out visitor
+Frontend static files being served from artifacts/beacon-trust/dist/public
+The app is already live in the current deployment. Once you hit Publish, it locks in at secure-connect-gateway--Beacon-Trust.replit.app permanently, and the frontend ZIP you downloaded will connect to it straight away.
+
+
+Worked for 1 minute
+Republish
+Status
+BeaconTrust published 9 minutes ago
+Visibility
+Public
+Domains
+secure-connect-gateway--Beacon-Trust.replit.app
+Add a domain
+
+Checkpoint made
+25 minutes ago
+
+Published your app
+16 minutes ago
+Admin doesn't see registered customers? ad customers doesn't have account number. so admin should be able to give them account number and then fund the account.
+
+do this and rezip the dist so I will uplaod
+
+13 minutes ago
+Investigating filtered customer data queries
+
+Investigating filtered customer data queries
+Let me explore the admin routes and UI in parallel to understand both issues:
+
+
+6 actions
+Now I have a clear picture. Let me check the hooks and API client to understand why customers don't show, then fix everything:
+
+
+7 actions
+Now I have the full picture. Here's what's wrong and needs fixing:
+
+Approvals page only shows pending customers — but registration now creates active ones, so it shows empty
+fund endpoint only updates balance, not available_balance/ledger_balance — so the dashboard shows $0
+approve endpoint creates accounts without account_number set
+Admin needs an "Assign Account Number" action for customers without one
+Let me fix all of this at once:
+
+
+3 actions
+Now fix the frontend — add assignAccount to the API client, update the Approvals page to show all customers needing account numbers, and add the action to the customer list:
+
+
+6 actions
+Now add the "Assign Account" action to the customer list and the detail view quick actions:
+
+
+3 actions
+Now rebuild the API and frontend in parallel:
+
+
+Show less
+Restarted workflow artifacts/api-server: API Server
+
+Built the project
+You've reached your daily free quota limit. It will reset at 12:00 AM UTC.
+
+
+Worked for 3 minutes
+
+Published your app
+8 minutes ago
+Jul 31, 2026, 4:52 PM
+
+Scroll to late

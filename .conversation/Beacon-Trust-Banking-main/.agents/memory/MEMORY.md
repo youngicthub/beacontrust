@@ -1,0 +1,1 @@
+- [Beacon Trust setup](beacon-trust-setup.md) — Full banking app: Express API on Neon, React frontend, session-based auth; key quirks and decisions recorded.
