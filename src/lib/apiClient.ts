@@ -53,6 +53,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     if (err instanceof Error && err.name === 'AbortError') {
       throw new Error('Server is taking too long to respond. Please try again.');
     }
+    if (err instanceof TypeError && /fetch|network/i.test(err.message)) {
+      throw new Error('The banking API is unavailable. Start the project with npm run dev.');
+    }
     throw err;
   } finally {
     clearTimeout(timer);
