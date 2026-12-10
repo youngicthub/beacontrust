@@ -29,7 +29,7 @@ function toError(value: unknown): Error {
     return new Error(value);
   }
   try {
-    return new Error(JSON.stringify(value));
+    return new Error(JSON.stringify(value) ?? String(value));
   } catch {
     return new Error(String(value));
   }
@@ -104,3 +104,9 @@ export class ErrorBoundary extends Component<
     return <Fallback error={error} resetError={this.resetError} />;
   }
 }
+
+pnpm --filter @workspace/beacon-trust build
+Root Directory: /
+Build Command: pnpm --filter @workspace/beacon-trust build
+Output Directory: artifacts/beacon-trust/dist/public
+Install Command: pnpm install --frozen-lockfile
