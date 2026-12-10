@@ -22,7 +22,7 @@ router.get('/kyc-documents', async (req, res) => {
 
 router.post('/kyc-documents/:id/review', async (req, res) => {
   const { decision, note } = req.body as { decision?: string; note?: string };
-  if (!['approved', 'rejected'].includes(String(decision))) { res.status(400).json({ error: 'Decision must be approved or rejected' }); return; }
+  if (decision !== 'approved' && decision !== 'rejected') { res.status(400).json({ error: 'Decision must be approved or rejected' }); return; }
   if (decision === 'rejected' && (!note || note.trim().length < 5)) { res.status(400).json({ error: 'Add a reason when rejecting a document' }); return; }
   try {
     const [doc] = await sql`UPDATE kyc_documents SET status = ${decision}, reviewed_by = ${req.session.userId!}, reviewed_at = NOW(), review_note = ${note?.trim() || null}
@@ -51,7 +51,7 @@ router.get('/applications', async (req, res) => {
 
 router.post('/applications/:kind/:id/review', async (req, res) => {
   const { decision, note } = req.body as { decision?: string; note?: string };
-  if (!['approved', 'rejected'].includes(String(decision))) { res.status(400).json({ error: 'Decision must be approved or rejected' }); return; }
+  if (decision !== 'approved' && decision !== 'rejected') { res.status(400).json({ error: 'Decision must be approved or rejected' }); return; }
   if (!['card', 'loan'].includes(req.params['kind'] || '')) { res.status(400).json({ error: 'Invalid application type' }); return; }
   try {
     const table = req.params['kind'] === 'card' ? 'card_applications' : 'loan_applications';
