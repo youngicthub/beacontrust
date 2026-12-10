@@ -1,3 +1,12 @@
 <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+  <defs>
+    <linearGradient id="brand" x1="24" y1="18" x2="156" y2="162" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2458B8"/>
+      <stop offset="1" stop-color="#123477"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="42" fill="url(#brand)"/>
+  <path d="M90 25 137 42v36c0 31-19 58-47 73-28-15-47-42-47-73V42l47-17Z" fill="white" fill-opacity=".96"/>
+  <path d="M90 52v55M65 84h50M72 113h36" stroke="#2458B8" stroke-width="11" stroke-linecap="round"/>
+  <path d="m62 67-20-9M118 67l20-9" stroke="white" stroke-width="8" stroke-linecap="round"/>
 </svg>
