@@ -2,6 +2,7 @@
 
 # compiled output
 dist
+.next
 tmp
 out-tsc
 *.tsbuildinfo
@@ -36,6 +37,9 @@ npm-debug.log
 yarn-error.log
 testem.log
 /typings
+
+# Next.js
+.next/
 
 # System Files
 .DS_Store
