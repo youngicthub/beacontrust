@@ -24,12 +24,9 @@ export function Logo({ className, variant = 'full', size = 'md' }: LogoProps) {
         )}
       >
         <svg width={s.icon} height={s.icon} viewBox="0 0 24 24" fill="none">
-          <path d="M12 2L4 6v2h16V6l-8-4z" fill="white" />
-          <rect x="5" y="9" width="2" height="7" fill="white" />
-          <rect x="9" y="9" width="2" height="7" fill="white" />
-          <rect x="13" y="9" width="2" height="7" fill="white" />
-          <rect x="17" y="9" width="2" height="7" fill="white" />
-          <rect x="3" y="17.5" width="18" height="2" fill="white" />
+          <path d="M12 2.5 19 5v5.5c0 4.7-2.8 8.8-7 11-4.2-2.2-7-6.3-7-11V5l7-2.5Z" fill="white" fillOpacity=".96" />
+          <path d="M12 6.5v8.2M8.2 11.3h7.6M9.2 15.8h5.6" stroke="#2458B8" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M7.8 8.5 4.8 7.2M16.2 8.5l3-1.3" stroke="white" strokeWidth="1.3" strokeLinecap="round" />
         </svg>
       </span>
       {variant !== 'mark' && (
