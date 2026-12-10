@@ -22,14 +22,19 @@ router.get('/kyc-documents', async (req, res) => {
 
 router.post('/kyc-documents/:id/review', async (req, res) => {
   const { decision, note } = req.body as { decision?: string; note?: string };
-  if (decision !== 'approved' && decision !== 'rejected') { res.status(400).json({ error: 'Decision must be approved or rejected' }); return; }
-  if (decision === 'rejected' && (!note || note.trim().length < 5)) { res.status(400).json({ error: 'Add a reason when rejecting a document' }); return; }
+  const reviewDecision = decision === 'approved' || decision === 'rejected' ? decision : undefined;
+  const documentId = req.params['id'];
+  const adminId = req.session.userId;
+  if (!reviewDecision) { res.status(400).json({ error: 'Decision must be approved or rejected' }); return; }
+  if (!documentId) { res.status(400).json({ error: 'Document ID is required' }); return; }
+  if (!adminId) { res.status(401).json({ error: 'Admin session is required' }); return; }
+  if (reviewDecision === 'rejected' && (!note || note.trim().length < 5)) { res.status(400).json({ error: 'Add a reason when rejecting a document' }); return; }
   try {
-    const [doc] = await sql`UPDATE kyc_documents SET status = ${decision}, reviewed_by = ${req.session.userId!}, reviewed_at = NOW(), review_note = ${note?.trim() || null}
-      WHERE id = ${req.params['id']} AND status = 'pending' RETURNING customer_id, doc_type`;
+    const [doc] = await sql`UPDATE kyc_documents SET status = ${reviewDecision}, reviewed_by = ${adminId}, reviewed_at = NOW(), review_note = ${note?.trim() || null}
+      WHERE id = ${documentId} AND status = 'pending' RETURNING customer_id, doc_type`;
     if (!doc) { res.status(404).json({ error: 'Pending KYC document not found' }); return; }
-    await sql`INSERT INTO notifications (customer_id, title, message, type) VALUES (${doc.customer_id}, ${`KYC document ${decision}`}, ${note?.trim() || `Your ${String(doc.doc_type).replace('_', ' ')} has been ${decision}.`}, ${decision === 'approved' ? 'success' : 'info'})`;
-    await logAdminAudit(req.session.userId!, `${decision}_kyc_document`, 'success', { documentId: req.params['id'], docType: doc.doc_type, note: note?.trim() || null });
+    await sql`INSERT INTO notifications (customer_id, title, message, type) VALUES (${doc.customer_id}, ${`KYC document ${reviewDecision}`}, ${note?.trim() || `Your ${String(doc.doc_type).replace('_', ' ')} has been ${reviewDecision}.`}, ${reviewDecision === 'approved' ? 'success' : 'info'})`;
+    await logAdminAudit(adminId, `${reviewDecision}_kyc_document`, 'success', { documentId, docType: doc.doc_type, note: note?.trim() || null });
     res.json({ success: true });
   } catch (err: unknown) { res.status(500).json({ error: err instanceof Error ? err.message : 'KYC review failed' }); }
 });
@@ -51,17 +56,24 @@ router.get('/applications', async (req, res) => {
 
 router.post('/applications/:kind/:id/review', async (req, res) => {
   const { decision, note } = req.body as { decision?: string; note?: string };
-  if (decision !== 'approved' && decision !== 'rejected') { res.status(400).json({ error: 'Decision must be approved or rejected' }); return; }
-  if (!['card', 'loan'].includes(req.params['kind'] || '')) { res.status(400).json({ error: 'Invalid application type' }); return; }
+  const reviewDecision = decision === 'approved' || decision === 'rejected' ? decision : undefined;
+  const applicationKind = req.params['kind'];
+  const applicationId = req.params['id'];
+  const adminId = req.session.userId;
+  if (!reviewDecision) { res.status(400).json({ error: 'Decision must be approved or rejected' }); return; }
+  if (applicationKind !== 'card' && applicationKind !== 'loan') { res.status(400).json({ error: 'Invalid application type' }); return; }
+  if (!applicationId) { res.status(400).json({ error: 'Application ID is required' }); return; }
+  if (!adminId) { res.status(401).json({ error: 'Admin session is required' }); return; }
   try {
-    const table = req.params['kind'] === 'card' ? 'card_applications' : 'loan_applications';
+    const table = applicationKind === 'card' ? 'card_applications' : 'loan_applications';
     const rows = table === 'card_applications'
-      ? await sql`UPDATE card_applications SET status = ${decision}, admin_note = ${note?.trim() || null}, reviewed_at = NOW(), reviewed_by = ${req.session.userId!} WHERE id = ${req.params['id']} AND status = 'pending' RETURNING customer_id`
-      : await sql`UPDATE loan_applications SET status = ${decision}, admin_note = ${note?.trim() || null}, reviewed_at = NOW(), reviewed_by = ${req.session.userId!} WHERE id = ${req.params['id']} AND status = 'pending' RETURNING customer_id`;
+      ? await sql`UPDATE card_applications SET status = ${reviewDecision}, admin_note = ${note?.trim() || null}, reviewed_at = NOW(), reviewed_by = ${adminId} WHERE id = ${applicationId} AND status = 'pending' RETURNING customer_id`
+      : await sql`UPDATE loan_applications SET status = ${reviewDecision}, admin_note = ${note?.trim() || null}, reviewed_at = NOW(), reviewed_by = ${adminId} WHERE id = ${applicationId} AND status = 'pending' RETURNING customer_id`;
     const application = rows[0] as { customer_id?: string } | undefined;
     if (!application) { res.status(404).json({ error: 'Pending application not found' }); return; }
-    await sql`INSERT INTO notifications (customer_id, title, message, type) VALUES (${application.customer_id!}, ${`${req.params['kind'] === 'card' ? 'Card' : 'Loan'} application ${decision}`}, ${note?.trim() || `Your ${req.params['kind']} application has been ${decision}.`}, ${decision === 'approved' ? 'success' : 'info'})`;
-    await logAdminAudit(req.session.userId!, `${decision}_${req.params['kind']}_application`, 'success', { applicationId: req.params['id'], note: note?.trim() || null });
+    if (!application.customer_id) { res.status(500).json({ error: 'Application has no customer' }); return; }
+    await sql`INSERT INTO notifications (customer_id, title, message, type) VALUES (${application.customer_id}, ${`${applicationKind === 'card' ? 'Card' : 'Loan'} application ${reviewDecision}`}, ${note?.trim() || `Your ${applicationKind} application has been ${reviewDecision}.`}, ${reviewDecision === 'approved' ? 'success' : 'info'})`;
+    await logAdminAudit(adminId, `${reviewDecision}_${applicationKind}_application`, 'success', { applicationId, note: note?.trim() || null });
     res.json({ success: true });
   } catch (err: unknown) { res.status(500).json({ error: err instanceof Error ? err.message : 'Application review failed' }); }
 });
