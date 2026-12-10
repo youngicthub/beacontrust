@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
-import { Button } from './Button';
+import { Button } from './shadcn-button';
 
 interface ErrorStateProps {
   title?: string;

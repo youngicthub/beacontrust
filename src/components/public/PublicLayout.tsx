@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X, Sun, Moon, ArrowRight, Shield, Mail, Phone, MapPin, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/ui/Logo';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/AppButton';
 import { useTheme } from '@/context/ThemeContext';
 import { BANK_INFO } from '@/lib/constants';
 import { cn } from '@/lib/utils';

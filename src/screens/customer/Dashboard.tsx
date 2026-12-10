@@ -11,9 +11,9 @@ import {
   PieChart, Pie, Cell, BarChart, Bar, CartesianGrid,
 } from 'recharts';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/AppButton';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { SkeletonCard } from '@/components/ui/Skeleton';
+import { SkeletonCard } from '@/components/ui/AppSkeleton';
 import { useAuth } from '@/context/AuthContext';
 import { useAccount, useTransactions } from '@/hooks/useCustomerData';
 import { useNotifications } from '@/hooks/useNotifications';

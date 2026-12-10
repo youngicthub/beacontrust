@@ -1,6 +1,6 @@
 import { Shield, Database, Server, Lock, Globe, Mail } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/AppButton';
 import { useAuth } from '@/context/AuthContext';
 import { BANK_INFO } from '@/lib/constants';
 import type { Admin } from '@/types';

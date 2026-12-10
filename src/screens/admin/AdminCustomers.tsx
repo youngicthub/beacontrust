@@ -7,11 +7,11 @@ import {
   KeyRound, DollarSign, MoreVertical, Users, ChevronRight, CreditCard,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Input, Select } from '@/components/ui/Input';
+import { Button } from '@/components/ui/AppButton';
+import { Input, Select } from '@/components/ui/AppInput';
 import { Avatar } from '@/components/ui/Avatar';
 import { CustomerStatusBadge } from '@/components/ui/Badge';
-import { SkeletonRow } from '@/components/ui/Skeleton';
+import { SkeletonRow } from '@/components/ui/AppSkeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useAdminCustomers } from '@/hooks/useAdminData';
 import { useToast } from '@/context/ToastContext';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Banknote, CheckCircle2, Clock3, FileText, ShieldCheck } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/AppButton';
 import { useToast } from '@/context/ToastContext';
 import { bankingApi } from '@/lib/api';
 import { useLoanApplications } from '@/hooks/useCustomerData';

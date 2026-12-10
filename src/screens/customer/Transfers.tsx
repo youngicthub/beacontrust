@@ -7,8 +7,8 @@ import {
   Send, Globe, CheckCircle2, Receipt,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Input, Select, Textarea } from '@/components/ui/Input';
+import { Button } from '@/components/ui/AppButton';
+import { Input, Select, Textarea } from '@/components/ui/AppInput';
 import { Modal } from '@/components/ui/Modal';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useAccount, useInternationalTransfers } from '@/hooks/useCustomerData';

@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, MapPin, Briefcase, Clock, Search, FileText, Shield, Cookie } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/AppButton';
+import { Input } from '@/components/ui/AppInput';
 import { IMAGES } from '@/lib/constants';
 
 export function CareersPage() {

@@ -5,11 +5,11 @@ import {
   Search, ArrowDownLeft, ArrowUpRight, Download, Undo2, Eye, CalendarClock, SlidersHorizontal,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Input, Select, Textarea } from '@/components/ui/Input';
+import { Button } from '@/components/ui/AppButton';
+import { Input, Select, Textarea } from '@/components/ui/AppInput';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
 import { TxnStatusBadge } from '@/components/ui/Badge';
-import { SkeletonRow } from '@/components/ui/Skeleton';
+import { SkeletonRow } from '@/components/ui/AppSkeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useAdminTransactions } from '@/hooks/useAdminData';
 import { useToast } from '@/context/ToastContext';

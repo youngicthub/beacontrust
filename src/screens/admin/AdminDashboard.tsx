@@ -9,10 +9,10 @@ import {
   BarChart, Bar, CartesianGrid, PieChart, Pie, Cell,
 } from 'recharts';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/AppButton';
 import { Avatar } from '@/components/ui/Avatar';
 import { CustomerStatusBadge, TxnStatusBadge } from '@/components/ui/Badge';
-import { SkeletonCard } from '@/components/ui/Skeleton';
+import { SkeletonCard } from '@/components/ui/AppSkeleton';
 import { useAdminStats, useAdminCustomers, useAdminTransactions } from '@/hooks/useAdminData';
 import { useAuth } from '@/context/AuthContext';
 import { formatCurrency, formatDate, cn } from '@/lib/utils';

@@ -6,12 +6,12 @@ import {
   Briefcase, MapPin, Calendar,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/AppButton';
+import { Input } from '@/components/ui/AppInput';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
 import { Avatar } from '@/components/ui/Avatar';
 import { CustomerStatusBadge } from '@/components/ui/Badge';
-import { SkeletonCard } from '@/components/ui/Skeleton';
+import { SkeletonCard } from '@/components/ui/AppSkeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useAdminCustomers, useCustomerDetail } from '@/hooks/useAdminData';
 import type { Customer } from '@/types';

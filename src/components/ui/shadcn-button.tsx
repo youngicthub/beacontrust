@@ -1,5 +1,10 @@
 import { Link } from 'react-router-dom';
-import { type ButtonHTMLAttributes, type ReactNode } from 'react';
+import {
+  forwardRef,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { cn } from '@/lib/utils';
 
 export type Variant =
@@ -58,48 +63,58 @@ export function buttonVariants({
   );
 }
 
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  leftIcon,
-  rightIcon,
-  loading,
-  fullWidth,
-  children,
-  className,
-  to,
-  disabled,
-  ...props
-}: ButtonProps) {
-  const classes = cn(
-    buttonVariants({ variant, size }),
-    'active:scale-[0.98]',
-    fullWidth && 'w-full',
-    className
-  );
+export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
+  function Button(
+    {
+      variant = 'primary',
+      size = 'md',
+      leftIcon,
+      rightIcon,
+      loading,
+      fullWidth,
+      children,
+      className,
+      to,
+      disabled,
+      ...props
+    },
+    ref,
+  ) {
+    const classes = cn(
+      buttonVariants({ variant, size }),
+      'active:scale-[0.98]',
+      fullWidth && 'w-full',
+      className,
+    );
 
-  if (to) {
+    if (to) {
+      return (
+        <Link to={to} ref={ref as Ref<HTMLAnchorElement>} className={classes}>
+          {leftIcon}
+          {children}
+          {rightIcon}
+        </Link>
+      );
+    }
+
     return (
-      <Link to={to} className={classes}>
-        {leftIcon}
+      <button
+        ref={ref as Ref<HTMLButtonElement>}
+        className={classes}
+        disabled={disabled || loading}
+        {...props}
+      >
+        {loading ? (
+          <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+          </svg>
+        ) : (
+          leftIcon
+        )}
         {children}
         {rightIcon}
-      </Link>
+      </button>
     );
-  }
-
-  return (
-    <button className={classes} disabled={disabled || loading} {...props}>
-      {loading ? (
-        <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-        </svg>
-      ) : (
-        leftIcon
-      )}
-      {children}
-      {rightIcon}
-    </button>
-  );
-}
+  },
+);

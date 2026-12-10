@@ -4,9 +4,9 @@ import {
   Globe, FileText, Shield, AlertTriangle, Info, Trash2,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/AppButton';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { SkeletonRow } from '@/components/ui/Skeleton';
+import { SkeletonRow } from '@/components/ui/AppSkeleton';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useToast } from '@/context/ToastContext';
 import { timeAgo, cn } from '@/lib/utils';

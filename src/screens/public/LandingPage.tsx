@@ -4,7 +4,7 @@ import {
   ArrowRight, Shield, Smartphone, Wallet, CreditCard, TrendingUp, Globe,
   Building2, Users, Award, Zap, Lock, Star, CheckCircle2, Quote,
 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/AppButton';
 import { Card } from '@/components/ui/Card';
 import { IMAGES } from '@/lib/constants';
 

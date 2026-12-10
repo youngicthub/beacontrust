@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import { Target, Eye, Heart, Award, Users, Globe, Shield, TrendingUp, Mail, Phone, MapPin, Clock, Send } from 'lucide-react';
 import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Input, Textarea, Select } from '@/components/ui/Input';
+import { Button } from '@/components/ui/AppButton';
+import { Input, Textarea, Select } from '@/components/ui/AppInput';
 import { useToast } from '@/context/ToastContext';
 import { IMAGES, BANK_INFO } from '@/lib/constants';
 
