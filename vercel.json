@@ -1,0 +1,8 @@
+{
+  "buildCommand": "pnpm --filter @workspace/beacon-trust build",
+  "outputDirectory": "artifacts/beacon-trust/dist/public",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
