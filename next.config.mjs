@@ -6,8 +6,8 @@ const apiServerUrl = (
 ).replace(/\/$/, '');
 
 const shouldProxyApi =
-  process.env.NODE_ENV !== 'production' ||
-  Boolean(process.env.API_SERVER_URL || process.env.NEXT_PUBLIC_API_BASE_URL);
+  Boolean(process.env.API_SERVER_URL) ||
+  (!process.env.VERCEL && process.env.NODE_ENV !== 'production');
 
 const nextConfig = {
   reactStrictMode: true,
