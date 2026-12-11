@@ -13,7 +13,7 @@ import { bankingApi } from '@/lib/api';
 import { formatCurrency, formatDate, downloadCSV, printHTML, cn } from '@/lib/utils';
 import type { Customer, Transaction } from '@/types';
 
-type Period = 'today' | '7days' | '30days' | 'this_month' | 'last_month' | 'custom';
+type Period = 'all' | 'today' | '7days' | '30days' | 'this_month' | 'last_month' | 'custom';
 
 export function StatementsPage() {
   const { user } = useAuth();
@@ -21,7 +21,7 @@ export function StatementsPage() {
   const { data: transactions = [], isLoading } = useTransactions(500);
   const toast = useToast();
   const customer = user?.profile as Customer | null;
-  const [period, setPeriod] = useState<Period>('30days');
+  const [period, setPeriod] = useState<Period>('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -35,6 +35,7 @@ export function StatementsPage() {
     let to = now;
 
     switch (period) {
+      case 'all': from = new Date(0); break;
       case 'today': from = new Date(now.setHours(0, 0, 0, 0)); break;
       case '7days': from = new Date(); from.setDate(from.getDate() - 7); break;
       case '30days': from = new Date(); from.setDate(from.getDate() - 30); break;
@@ -115,6 +116,7 @@ export function StatementsPage() {
       <Card className="p-5">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Select label="Period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
+            <option value="all">All Transactions</option>
             <option value="today">Today</option>
             <option value="7days">Last 7 Days</option>
             <option value="30days">Last 30 Days</option>

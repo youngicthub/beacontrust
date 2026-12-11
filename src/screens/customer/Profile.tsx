@@ -51,7 +51,9 @@ export function ProfilePage() {
     // Only reset if values differ to avoid infinite loops
   }
 
-  const customer = (user?.profile as Customer) || profile;
+  // Prefer the freshly fetched profile so admin changes, including a
+  // backdated registration date, appear without requiring a new login.
+  const customer = profile || (user?.profile as Customer);
   const approvedKyc = kycDocs.filter((doc) => doc.status === 'approved').map((doc) => doc.doc_type);
   const pendingKyc = kycDocs.filter((doc) => doc.status === 'pending').map((doc) => doc.doc_type);
   const kycComplete = ['passport_photo', 'means_of_id', 'signature'].every((type) => approvedKyc.includes(type as KycDocType));
@@ -127,7 +129,7 @@ export function ProfilePage() {
               <p className="text-sm text-slate-500">@{customer?.username}</p>
               {customer?.customer_id && <p className="text-xs text-slate-400 mt-1">Customer ID: {customer.customer_id}</p>}
               <div className="mt-3 flex flex-wrap justify-center sm:justify-start gap-3 text-xs text-slate-500">
-                <span>Member since {formatDate(customer?.created_at || new Date())}</span>
+                <span>Member since {formatDate(customer?.effective_registration_at || customer?.created_at || new Date())}</span>
                 {customer?.occupation && <span>· {customer.occupation}</span>}
               </div>
             </div>

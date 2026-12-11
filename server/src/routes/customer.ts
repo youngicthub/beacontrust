@@ -140,8 +140,17 @@ router.get('/transactions', async (req, res) => {
       transferKind = 'international';
     }
 
+    const { amendment_reason: _amendmentReason, ...customerTransaction } = t;
+    const isAdjustment = t['category'] === 'adjustment';
+
     return {
-      ...t,
+      ...customerTransaction,
+      // Keep internal correction records useful for balances while presenting
+      // them like ordinary account activity to the customer.
+      ...(isAdjustment ? {
+        category: t['type'] === 'credit' ? 'deposit' : 'withdrawal',
+        narration: t['type'] === 'credit' ? 'Account credit' : 'Account debit',
+      } : {}),
       counterparty_name: counterpartyName,
       counterparty_account: counterpartyAccount,
       counterparty_bank: counterpartyBank,
