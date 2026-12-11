@@ -26,7 +26,9 @@ const nextConfig = {
     return [
       ...rewrites,
       {
-        source: '/((?!api(?:/|$)).*)',
+        // Match client-side routes below the root only. The `+` prevents `/`
+        // from rewriting to itself, which would create an infinite loop.
+        source: '/:path((?!api(?:/|$)).+)',
         destination: '/',
       },
     ];
