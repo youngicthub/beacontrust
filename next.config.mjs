@@ -13,12 +13,23 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async rewrites() {
-    return shouldProxyApi
+    const rewrites = shouldProxyApi
       ? [{
           source: '/api/:path*',
           destination: `${apiServerUrl}/api/:path*`,
         }]
       : [];
+
+    // The client app uses React Router for routes such as /login and
+    // /admin/login. Keep those routes working on refresh while leaving /api
+    // available to the Vercel function in production.
+    return [
+      ...rewrites,
+      {
+        source: '/((?!api(?:/|$)).*)',
+        destination: '/',
+      },
+    ];
   },
 };
 
