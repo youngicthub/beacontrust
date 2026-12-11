@@ -1,3 +1,4 @@
+/// <reference path="./types/session.d.ts" />
 import express, { type Express, type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
 import session from 'express-session';

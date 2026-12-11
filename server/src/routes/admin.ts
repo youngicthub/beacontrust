@@ -1,3 +1,4 @@
+/// <reference path="../types/session.d.ts" />
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { sql, generateReference, generateAccountNumber } from '../lib/db.js';
