@@ -1,9 +1,9 @@
 /// <reference path="../types/session.d.ts" />
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import { sql, generateAccountNumber } from '../lib/db.js';
-import { requireAuth } from '../middlewares/auth.js';
-import { signToken } from '../lib/jwt.js';
+import { sql, generateAccountNumber } from '../lib/db';
+import { requireAuth } from '../middlewares/auth';
+import { signToken } from '../lib/jwt';
 
 const router = Router();
 

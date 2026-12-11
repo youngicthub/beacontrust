@@ -1,7 +1,7 @@
 /// <reference path="../types/session.d.ts" />
 import { Router } from 'express';
-import { sql, generateReference } from '../lib/db.js';
-import { requireAuth } from '../middlewares/auth.js';
+import { sql, generateReference } from '../lib/db';
+import { requireAuth } from '../middlewares/auth';
 
 const router = Router();
 router.use(requireAuth);

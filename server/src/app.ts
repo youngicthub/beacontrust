@@ -5,9 +5,9 @@ import session from 'express-session';
 import pgSession from 'connect-pg-simple';
 import pg from 'pg';
 import pinoHttp from 'pino-http';
-import router from './routes/index.js';
-import { logger } from './lib/logger.js';
-import { verifyToken } from './lib/jwt.js';
+import router from './routes/index';
+import { logger } from './lib/logger';
+import { verifyToken } from './lib/jwt';
 
 const app: Express = express();
 

@@ -1,6 +1,6 @@
-import app from './app.js';
-import { logger } from './lib/logger.js';
-import { initDb } from './lib/db.js';
+import app from './app';
+import { logger } from './lib/logger';
+import { initDb } from './lib/db';
 
 const rawPort = process.env['PORT'];
 const port = rawPort ? Number(rawPort) : 8080;
