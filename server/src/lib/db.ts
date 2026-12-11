@@ -8,7 +8,11 @@ if (!/^postgres(ql)?:\/\//i.test(connectionString) && connectionString.includes(
 }
 
 const isSsl = connectionString.includes('sslmode=require') || connectionString.includes('neon.tech');
-export const sql = postgres(connectionString, isSsl ? { ssl: 'require' } : {});
+export const sql = postgres(connectionString, {
+  ...(isSsl ? { ssl: 'require' as const } : {}),
+  connect_timeout: 10,
+  idle_timeout: 20,
+});
 
 const SCHEMA = `
   -- Session table for connect-pg-simple (must be created before app starts)
