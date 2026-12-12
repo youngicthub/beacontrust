@@ -101,7 +101,7 @@ export function AdminInternationalPage() {
                         </p>
                         <div className="mt-3 flex items-center justify-between">
                           <span className="text-sm text-slate-500">{formatCurrency(t.amount)}</span>
-                          <span className="text-sm font-semibold text-slate-900 dark:text-white">{(t.amount_in_currency || 0).toFixed(2)} {t.currency}</span>
+                          <span className="text-sm font-semibold text-slate-900 dark:text-white">{Number(t.amount_in_currency || 0).toFixed(2)} {t.currency}</span>
                         </div>
                         <p className="mt-2 text-xs text-slate-400">{formatDate(t.created_at)}</p>
                         <div className="mt-4 flex gap-2">
@@ -183,7 +183,7 @@ export function AdminInternationalPage() {
             <div className="p-4 rounded-xl bg-brand-50 dark:bg-brand-900/20 text-center">
               <p className="text-xs text-slate-500">Transfer Amount</p>
               <p className="font-display text-2xl font-bold text-slate-900 dark:text-white">{formatCurrency(viewing.amount)}</p>
-              <p className="text-sm text-brand-700 dark:text-brand-300">= {(viewing.amount_in_currency || 0).toFixed(2)} {viewing.currency}</p>
+              <p className="text-sm text-brand-700 dark:text-brand-300">= {Number(viewing.amount_in_currency || 0).toFixed(2)} {viewing.currency}</p>
             </div>
             <div className="space-y-2">
               {([
