@@ -123,8 +123,10 @@ router.get('/transactions', async (req, res) => {
 
   const mapped = (rows as Record<string, unknown>[]).map((t) => {
     const rb = runningBal;
-    if (t['type'] === 'credit') runningBal -= Number(t['amount']);
-    else runningBal += Number(t['amount']);
+    if (t['status'] === 'completed') {
+      if (t['type'] === 'credit') runningBal -= Number(t['amount']);
+      else runningBal += Number(t['amount']);
+    }
 
     // Map counterparty fields to match frontend Transaction type
     const isDebit = t['type'] === 'debit';
@@ -352,7 +354,6 @@ router.post('/transfer/internal', async (req, res) => {
   const customerId = req.session.userId!;
 
   try {
-    if (!(await hasApprovedKyc(customerId))) { res.status(403).json({ error: 'Complete KYC verification before making withdrawals or transfers' }); return; }
     const [sender] = await sql`SELECT * FROM customers WHERE id = ${customerId}`;
     if (!sender) { res.status(404).json({ error: 'Sender not found' }); return; }
     if (sender.pin_hash !== pinHash) { res.status(400).json({ error: 'Incorrect transaction PIN' }); return; }
@@ -373,14 +374,10 @@ router.post('/transfer/internal', async (req, res) => {
 
     await sql.begin(async (sql) => {
       await sql`INSERT INTO transactions (customer_id, type, amount, currency, category, reference, narration, status, recipient_name, recipient_account, recipient_bank)
-        VALUES (${customerId}, 'debit', ${amt}, ${senderAcc.currency}, 'transfer', ${ref}, ${narration}, 'completed', ${recipientName}, ${recipientAccount}, 'Beacon Trust')`;
-      await sql`INSERT INTO transactions (customer_id, type, amount, currency, category, reference, narration, status, sender_name, sender_account)
-        VALUES (${recipient.id}, 'credit', ${amt}, ${senderAcc.currency}, 'transfer', ${ref + '-R'}, ${narration}, 'completed', ${senderName}, ${sender.account_number})`;
-      await sql`UPDATE accounts SET balance = balance - ${amt}, updated_at = NOW() WHERE customer_id = ${customerId}`;
-      await sql`UPDATE accounts SET balance = balance + ${amt}, updated_at = NOW() WHERE customer_id = ${recipient.id}`;
+        VALUES (${customerId}, 'debit', ${amt}, ${senderAcc.currency}, 'transfer', ${ref}, ${narration}, 'pending', ${recipientName}, ${recipientAccount}, 'Beacon Trust')`;
     });
 
-    res.json({ success: true, reference: ref, recipientName });
+    res.json({ success: true, reference: ref, recipientName, status: 'pending' });
   } catch (err: unknown) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Transfer failed' });
   }
@@ -391,7 +388,6 @@ router.post('/transfer/local', async (req, res) => {
   const customerId = req.session.userId!;
 
   try {
-    if (!(await hasApprovedKyc(customerId))) { res.status(403).json({ error: 'Complete KYC verification before making withdrawals or transfers' }); return; }
     const [sender] = await sql`SELECT * FROM customers WHERE id = ${customerId}`;
     if (!sender) { res.status(404).json({ error: 'Account not found' }); return; }
     if (sender.pin_hash !== pinHash) { res.status(400).json({ error: 'Incorrect transaction PIN' }); return; }
@@ -405,11 +401,10 @@ router.post('/transfer/local', async (req, res) => {
 
     await sql.begin(async (sql) => {
       await sql`INSERT INTO transactions (customer_id, type, amount, currency, category, reference, narration, status, recipient_name, recipient_account, recipient_bank)
-        VALUES (${customerId}, 'debit', ${amt}, ${senderAcc.currency}, 'transfer', ${ref}, ${narration}, 'completed', ${counterpartyName}, ${counterpartyAccount}, ${counterpartyBank})`;
-      await sql`UPDATE accounts SET balance = balance - ${amt}, updated_at = NOW() WHERE customer_id = ${customerId}`;
+        VALUES (${customerId}, 'debit', ${amt}, ${senderAcc.currency}, 'transfer', ${ref}, ${narration}, 'pending', ${counterpartyName}, ${counterpartyAccount}, ${counterpartyBank})`;
     });
 
-    res.json({ success: true, reference: ref });
+    res.json({ success: true, reference: ref, status: 'pending' });
   } catch (err: unknown) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Transfer failed' });
   }
@@ -423,7 +418,6 @@ router.post('/transfer/international', async (req, res) => {
   const customerId = req.session.userId!;
 
   try {
-    if (!(await hasApprovedKyc(customerId))) { res.status(403).json({ error: 'Complete KYC verification before making withdrawals or transfers' }); return; }
     const [row] = await sql`
       INSERT INTO international_transfers (
         customer_id, recipient_name, recipient_bank, recipient_account,
@@ -441,13 +435,6 @@ router.post('/transfer/international', async (req, res) => {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Transfer failed' });
   }
 });
-
-async function hasApprovedKyc(customerId: string): Promise<boolean> {
-  const [row] = await sql`SELECT COUNT(DISTINCT COALESCE(doc_type, document_type))::int AS count
-    FROM kyc_documents WHERE customer_id = ${customerId} AND status = 'approved'
-      AND COALESCE(doc_type, document_type) IN ('passport_photo', 'means_of_id', 'signature')`;
-  return Number(row?.count || 0) >= 3;
-}
 
 // ── Change PIN ─────────────────────────────────────────────────────────────
 

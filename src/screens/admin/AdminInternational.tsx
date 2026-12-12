@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Globe, ArrowLeftRight, Check, X, Eye, Clock, User } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/AppButton';
-import { Input } from '@/components/ui/AppInput';
+import { Input, Textarea } from '@/components/ui/AppInput';
 import { Modal } from '@/components/ui/Modal';
 import { IntlStatusBadge } from '@/components/ui/Badge';
 import { SkeletonCard } from '@/components/ui/AppSkeleton';
@@ -23,21 +23,26 @@ export function AdminInternationalPage() {
   const [decision, setDecision] = useState<'approved' | 'rejected'>('approved');
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(false);
+  const [effectiveAt, setEffectiveAt] = useState('');
+  const [reason, setReason] = useState('');
 
   const intlPending = transfers.filter((t) => t.kind === 'international');
   const txnPending = transfers.filter((t) => t.kind === 'transaction');
 
   const handleReview = async () => {
-    if (!reviewing || reviewing.kind !== 'international') return;
+    if (!reviewing) return;
     setLoading(true);
     try {
-      await bankingApi.reviewIntlTransfer(reviewing.id, decision, note);
-      toast.success(decision === 'approved' ? 'Transfer approved' : 'Transfer rejected', `International transfer ${decision}`);
+      if (reviewing.kind === 'international') await bankingApi.reviewIntlTransfer(reviewing.id, decision, note);
+      else await bankingApi.reviewTransfer(reviewing.id, decision, effectiveAt || undefined, reason, note);
+      toast.success(decision === 'approved' ? 'Transfer approved' : 'Transfer rejected', `Transfer ${decision}`);
       queryClient.invalidateQueries({ queryKey: ['admin-pending-transfers'] });
       queryClient.invalidateQueries({ queryKey: ['admin-intl-transfers'] });
       queryClient.invalidateQueries({ queryKey: ['admin-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-transactions'] });
       setReviewing(null);
       setNote('');
+      setReason(''); setEffectiveAt('');
     } catch (err) {
       toast.error('Review failed', (err as Error).message);
     } finally {
@@ -148,9 +153,10 @@ export function AdminInternationalPage() {
                             <td className="py-3 px-4 text-right font-semibold text-slate-900 dark:text-white">{formatCurrency(t.amount)}</td>
                             <td className="py-3 px-4 text-xs text-slate-500">{formatDate(t.created_at)}</td>
                             <td className="py-3 px-4 text-right">
-                              <button onClick={() => setViewing(t)} className="h-7 w-7 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
-                                <Eye className="h-3.5 w-3.5" />
-                              </button>
+                              <div className="inline-flex gap-2">
+                                <button onClick={() => setViewing(t)} className="h-7 w-7 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><Eye className="h-3.5 w-3.5" /></button>
+                                {t.category === 'transfer' && <Button size="sm" onClick={() => { setReviewing(t); setDecision('approved'); }}>Review</Button>}
+                              </div>
                             </td>
                           </tr>
                         );
@@ -241,6 +247,14 @@ export function AdminInternationalPage() {
             </div>
           )}
           <Input label="Review Note (Optional)" placeholder="Add a note for the customer" value={note} onChange={(e) => setNote(e.target.value)} />
+          {reviewing?.kind === 'transaction' && decision === 'approved' && <>
+            <Input label="Effective date (optional)" type="datetime-local" value={effectiveAt} onChange={(e) => setEffectiveAt(e.target.value)} />
+            <Textarea label="Backdate reason" placeholder="Required when the effective date is in the past" value={reason} onChange={(e) => setReason(e.target.value)} />
+          </>}
+          {reviewing?.kind === 'transaction' && <div className="flex gap-2">
+            <Button variant={decision === 'approved' ? 'primary' : 'secondary'} fullWidth onClick={() => setDecision('approved')}>Approve</Button>
+            <Button variant={decision === 'rejected' ? 'danger' : 'secondary'} fullWidth onClick={() => setDecision('rejected')}>Reject</Button>
+          </div>}
           <div className="flex gap-3">
             <Button variant="secondary" fullWidth onClick={() => setReviewing(null)}>Cancel</Button>
             <Button variant={decision === 'approved' ? 'primary' : 'danger'} fullWidth loading={loading} leftIcon={decision === 'approved' ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />} onClick={handleReview}>

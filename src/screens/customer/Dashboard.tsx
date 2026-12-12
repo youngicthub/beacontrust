@@ -389,7 +389,6 @@ function PendingDashboard({ customer }: { customer: Customer | null }) {
           </p>
           <div className="mt-6 grid sm:grid-cols-3 gap-3 max-w-lg mx-auto">
             <Button to="/app/profile" variant="secondary" size="sm">Edit Profile</Button>
-            <Button to="/app/profile" variant="secondary" size="sm">Upload KYC</Button>
             <Button to="/app/support" variant="secondary" size="sm">Contact Support</Button>
           </div>
         </div>

@@ -128,7 +128,7 @@ export function CustomerLayout() {
           {isPending && (
             <div className="bg-warning-50 dark:bg-warning-700/10 border-t border-warning-100 dark:border-warning-700/20 px-4 sm:px-6 py-2.5 flex items-center gap-2">
               <Shield className="h-4 w-4 text-warning-600 shrink-0" />
-              <p className="text-xs text-warning-700 dark:text-warning-500">Your account is pending approval. You can update your profile and upload KYC documents. Banking features will be available once approved.</p>
+              <p className="text-xs text-warning-700 dark:text-warning-500">Your account is pending approval. Banking features will be available once an admin approves your account.</p>
             </div>
           )}
         </header>

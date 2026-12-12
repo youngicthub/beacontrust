@@ -352,6 +352,7 @@ router.get('/pending-transfers', async (_req, res) => {
   try {
     const [txns, intl] = await Promise.all([
       sql`SELECT t.id, t.customer_id, t.type, t.amount, t.currency, t.category, t.reference, t.narration, t.status, t.created_at,
+               t.recipient_name, t.recipient_account, t.recipient_bank,
                c.first_name, c.last_name, c.username, c.account_number
           FROM transactions t
           JOIN customers c ON t.customer_id = c.id
@@ -375,6 +376,39 @@ router.get('/pending-transfers', async (_req, res) => {
   } catch (err: unknown) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Error' });
   }
+});
+
+router.post('/transfer-review', async (req, res) => {
+  const { txnId, decision, effectiveAt, reason, note } = req.body as { txnId?: string; decision?: string; effectiveAt?: string; reason?: string; note?: string };
+  const effectiveDate = effectiveAt ? new Date(effectiveAt) : new Date();
+  try {
+    if (!txnId || !['approved', 'rejected'].includes(String(decision))) { res.status(400).json({ error: 'A transaction and valid decision are required' }); return; }
+    if (Number.isNaN(effectiveDate.getTime()) || effectiveDate > new Date()) { res.status(400).json({ error: 'Effective date must be valid and cannot be in the future' }); return; }
+    if (decision === 'approved' && effectiveAt && effectiveDate.getTime() < Date.now() - 60_000 && (!reason || reason.trim().length < 5)) { res.status(400).json({ error: 'A reason of at least 5 characters is required for a backdated transfer' }); return; }
+    const [txn] = await sql`SELECT * FROM transactions WHERE id = ${txnId} AND status = 'pending' AND category = 'transfer'`;
+    if (!txn) { res.status(404).json({ error: 'Pending transfer not found' }); return; }
+    const [sender] = await sql`SELECT first_name, last_name, account_number FROM customers WHERE id = ${txn.customer_id}`;
+    await sql.begin(async (sql) => {
+      if (decision === 'approved') {
+        const [acc] = await sql`SELECT * FROM accounts WHERE customer_id = ${txn.customer_id}`;
+        if (!acc || Number(acc.balance) < Number(txn.amount)) throw new Error('Insufficient balance to approve this transfer');
+        await sql`UPDATE transactions SET status = 'completed', effective_at = ${effectiveDate}, amended_at = ${effectiveAt ? new Date() : null}, amendment_reason = ${reason?.trim() || null} WHERE id = ${txnId}`;
+        await sql`UPDATE accounts SET balance = balance - ${txn.amount}, available_balance = available_balance - ${txn.amount}, ledger_balance = ledger_balance - ${txn.amount}, updated_at = NOW() WHERE customer_id = ${txn.customer_id}`;
+        if (txn.recipient_bank === 'Beacon Trust' && txn.recipient_account) {
+          const [recipient] = await sql`SELECT * FROM customers WHERE account_number = ${txn.recipient_account}`;
+          if (recipient) {
+            await sql`INSERT INTO transactions (customer_id, type, amount, currency, category, reference, narration, status, sender_name, sender_account, effective_at) VALUES (${recipient.id}, 'credit', ${txn.amount}, ${txn.currency}, 'transfer', ${String(txn.reference) + '-R'}, ${txn.narration}, 'completed', ${`${sender?.first_name || ''} ${sender?.last_name || ''}`.trim()}, ${sender?.account_number || null}, ${effectiveDate})`;
+            await sql`UPDATE accounts SET balance = balance + ${txn.amount}, available_balance = available_balance + ${txn.amount}, ledger_balance = ledger_balance + ${txn.amount}, updated_at = NOW() WHERE customer_id = ${recipient.id}`;
+          }
+        }
+      } else {
+        await sql`UPDATE transactions SET status = 'rejected' WHERE id = ${txnId}`;
+      }
+      await sql`INSERT INTO notifications (customer_id, title, message, type) VALUES (${txn.customer_id}, 'Transfer Update', ${decision === 'approved' ? 'Your transfer has been approved.' : `Your transfer was rejected${note ? ': ' + note : ''}`}, ${decision === 'approved' ? 'success' : 'error'})`;
+    });
+    await logAdminAudit(req.session.userId!, `transfer_${decision}`, 'success', { txnId, effectiveAt: effectiveDate.toISOString(), reason: reason || null });
+    res.json({ success: true });
+  } catch (err: unknown) { res.status(400).json({ error: err instanceof Error ? err.message : 'Transfer review failed' }); }
 });
 
 // ── International transfers ────────────────────────────────────────────────

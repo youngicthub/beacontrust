@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, UserCheck, Users, ArrowLeftRight, Wallet, ScrollText,
-  Settings, LogOut, Menu, X, Sun, Moon, Shield, Globe, HelpCircle, FileCheck, BadgeCheck,
+  Settings, LogOut, Menu, X, Sun, Moon, Shield, Globe, HelpCircle, FileCheck,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from '@/components/ui/Logo';
@@ -16,7 +16,6 @@ const navItems = [
   { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, end: true },
   { label: 'Approvals', to: '/admin/approvals', icon: UserCheck },
   { label: 'Applications', to: '/admin/applications', icon: FileCheck },
-  { label: 'KYC Review', to: '/admin/kyc', icon: BadgeCheck },
   { label: 'Customers', to: '/admin/customers', icon: Users },
   { label: 'Transactions', to: '/admin/transactions', icon: ArrowLeftRight },
   { label: 'Funding', to: '/admin/funding', icon: Wallet },

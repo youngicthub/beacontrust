@@ -26,6 +26,8 @@ export const bankingApi = {
     api.post('/admin/customers/' + customerId + '/registration-date', { effectiveRegistrationAt, reason }),
   reviewIntlTransfer: (intlId: string, decision: 'approved' | 'rejected', note?: string) =>
     api.post('/admin/intl-review', { intlId, decision, note }),
+  reviewTransfer: (txnId: string, decision: 'approved' | 'rejected', effectiveAt?: string, reason?: string, note?: string) =>
+    api.post('/admin/transfer-review', { txnId, decision, effectiveAt, reason, note }),
   resetPin: (customerId: string, newPinHash: string) =>
     api.post('/admin/reset-pin', { customerId, newPinHash }),
   resetPassword: (customerId: string, newPassword: string) =>

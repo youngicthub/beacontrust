@@ -45,7 +45,6 @@ import { AdminInternationalPage } from '@/pages/admin/AdminInternational';
 import { AdminAuditPage } from '@/pages/admin/AdminAudit';
 import { AdminSettingsPage } from '@/pages/admin/AdminSettings';
 import { AdminApplicationsPage } from '@/pages/admin/AdminApplications';
-import { AdminKycPage } from '@/pages/admin/AdminKyc';
 
 import { FullPageLoader } from '@/components/ui/Feedback';
 import { IMAGES } from '@/lib/constants';
@@ -117,7 +116,6 @@ function AppRoutes() {
         <Route index element={<AdminDashboard />} />
         <Route path="approvals" element={<AdminApprovalsPage />} />
         <Route path="applications" element={<AdminApplicationsPage />} />
-        <Route path="kyc" element={<AdminKycPage />} />
         <Route path="customers" element={<AdminCustomersPage />} />
         <Route path="customers/:id" element={<AdminCustomerDetailPage />} />
         <Route path="transactions" element={<AdminTransactionsPage />} />
