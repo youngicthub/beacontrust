@@ -24,8 +24,8 @@ export const bankingApi = {
     api.post<{ success: boolean }>('/admin/transactions/' + txnId + '/effective-date', { effectiveAt, reason }),
   adjustRegistrationDate: (customerId: string, effectiveRegistrationAt: string, reason: string) =>
     api.post('/admin/customers/' + customerId + '/registration-date', { effectiveRegistrationAt, reason }),
-  reviewIntlTransfer: (intlId: string, decision: 'approved' | 'rejected', note?: string) =>
-    api.post('/admin/intl-review', { intlId, decision, note }),
+  reviewIntlTransfer: (intlId: string, decision: 'approved' | 'rejected', note?: string, effectiveAt?: string, reason?: string) =>
+    api.post('/admin/intl-review', { intlId, decision, note, effectiveAt, reason }),
   reviewTransfer: (txnId: string, decision: 'approved' | 'rejected', effectiveAt?: string, reason?: string, note?: string) =>
     api.post('/admin/transfer-review', { txnId, decision, effectiveAt, reason, note }),
   resetPin: (customerId: string, newPinHash: string) =>

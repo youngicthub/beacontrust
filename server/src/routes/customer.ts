@@ -354,13 +354,15 @@ router.post('/transfer/internal', async (req, res) => {
   const customerId = req.session.userId!;
 
   try {
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || amt <= 0 || !recipientAccount) { res.status(400).json({ error: 'Enter a valid recipient and positive transfer amount' }); return; }
     const [sender] = await sql`SELECT * FROM customers WHERE id = ${customerId}`;
     if (!sender) { res.status(404).json({ error: 'Sender not found' }); return; }
     if (sender.pin_hash !== pinHash) { res.status(400).json({ error: 'Incorrect transaction PIN' }); return; }
 
     const [senderAcc] = await sql`SELECT * FROM accounts WHERE customer_id = ${customerId}`;
     if (!senderAcc) { res.status(400).json({ error: 'No bank account found' }); return; }
-    if (Number(senderAcc.balance) < Number(amount)) { res.status(400).json({ error: 'Insufficient balance' }); return; }
+    if (Number(senderAcc.balance) < amt) { res.status(400).json({ error: 'Insufficient balance' }); return; }
 
     const [recipient] = await sql`SELECT * FROM customers WHERE account_number = ${recipientAccount}`;
     if (!recipient) { res.status(404).json({ error: 'Recipient account not found' }); return; }
@@ -370,8 +372,6 @@ router.post('/transfer/internal', async (req, res) => {
     const ref = generateReference('TFR');
     const senderName = `${sender.first_name} ${sender.last_name}`;
     const recipientName = `${recipient.first_name} ${recipient.last_name}`;
-    const amt = Number(amount);
-
     await sql.begin(async (sql) => {
       await sql`INSERT INTO transactions (customer_id, type, amount, currency, category, reference, narration, status, recipient_name, recipient_account, recipient_bank)
         VALUES (${customerId}, 'debit', ${amt}, ${senderAcc.currency}, 'transfer', ${ref}, ${narration}, 'pending', ${recipientName}, ${recipientAccount}, 'Beacon Trust')`;
@@ -388,17 +388,17 @@ router.post('/transfer/local', async (req, res) => {
   const customerId = req.session.userId!;
 
   try {
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || amt <= 0 || !counterpartyName || !counterpartyAccount || !counterpartyBank) { res.status(400).json({ error: 'Enter valid recipient details and a positive transfer amount' }); return; }
     const [sender] = await sql`SELECT * FROM customers WHERE id = ${customerId}`;
     if (!sender) { res.status(404).json({ error: 'Account not found' }); return; }
     if (sender.pin_hash !== pinHash) { res.status(400).json({ error: 'Incorrect transaction PIN' }); return; }
 
     const [senderAcc] = await sql`SELECT * FROM accounts WHERE customer_id = ${customerId}`;
     if (!senderAcc) { res.status(400).json({ error: 'No bank account found' }); return; }
-    if (Number(senderAcc.balance) < Number(amount)) { res.status(400).json({ error: 'Insufficient balance' }); return; }
+    if (Number(senderAcc.balance) < amt) { res.status(400).json({ error: 'Insufficient balance' }); return; }
 
     const ref = generateReference('TFR');
-    const amt = Number(amount);
-
     await sql.begin(async (sql) => {
       await sql`INSERT INTO transactions (customer_id, type, amount, currency, category, reference, narration, status, recipient_name, recipient_account, recipient_bank)
         VALUES (${customerId}, 'debit', ${amt}, ${senderAcc.currency}, 'transfer', ${ref}, ${narration}, 'pending', ${counterpartyName}, ${counterpartyAccount}, ${counterpartyBank})`;
@@ -418,16 +418,24 @@ router.post('/transfer/international', async (req, res) => {
   const customerId = req.session.userId!;
 
   try {
+    const amt = Number(amount);
+    const rate = Number(exchangeRate);
+    if (!Number.isFinite(amt) || amt <= 0 || !Number.isFinite(rate) || rate <= 0 || !beneficiaryName || !destinationCountry || !currency) {
+      res.status(400).json({ error: 'Enter valid beneficiary details, currency, and positive amount and exchange rate' }); return;
+    }
+    const [account] = await sql`SELECT balance FROM accounts WHERE customer_id = ${customerId}`;
+    if (!account) { res.status(400).json({ error: 'No bank account found' }); return; }
+    if (Number(account.balance) < amt) { res.status(400).json({ error: 'Insufficient balance' }); return; }
     const [row] = await sql`
       INSERT INTO international_transfers (
         customer_id, recipient_name, recipient_bank, recipient_account,
         recipient_country, currency, amount_usd, amount_in_currency, exchange_rate,
-        purpose, narration, status
+        purpose, narration, status, swift_bic, iban, beneficiary_address
       ) VALUES (
         ${customerId}, ${beneficiaryName}, ${beneficiaryBank || swiftBic || null},
         ${[routingNumber, iban].filter(Boolean).join(' / ') || null}, ${destinationCountry}, ${currency},
-        ${Number(amount)}, ${Number(amount) * Number(exchangeRate)},
-        ${Number(exchangeRate)}, ${purpose || null}, ${narration || null}, 'pending'
+        ${amt}, ${amt * rate},
+        ${rate}, ${purpose || null}, ${narration || null}, 'pending', ${swiftBic || null}, ${iban || null}, ${beneficiaryAddress || null}
       ) RETURNING *
     `;
     res.json({ success: true, transfer: row });

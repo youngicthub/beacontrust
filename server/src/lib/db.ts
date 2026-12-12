@@ -105,6 +105,9 @@ const SCHEMA = `
     recipient_bank    TEXT,
     recipient_account TEXT,
     recipient_country TEXT,
+    swift_bic         TEXT,
+    iban              TEXT,
+    beneficiary_address TEXT,
     currency          TEXT,
     amount_usd        NUMERIC(15,2),
     amount_in_currency NUMERIC(15,2),
@@ -112,6 +115,12 @@ const SCHEMA = `
     purpose           TEXT,
     narration         TEXT,
     status            TEXT NOT NULL DEFAULT 'pending',
+    reviewed_by       TEXT,
+    reviewed_at       TIMESTAMPTZ,
+    review_note       TEXT,
+    effective_at      TIMESTAMPTZ,
+    amended_at        TIMESTAMPTZ,
+    amendment_reason  TEXT,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 
@@ -205,6 +214,15 @@ const MIGRATIONS = `
   ALTER TABLE transactions ADD COLUMN IF NOT EXISTS amended_at TIMESTAMPTZ;
   ALTER TABLE transactions ADD COLUMN IF NOT EXISTS amendment_reason TEXT;
   ALTER TABLE transactions ADD COLUMN IF NOT EXISTS related_transaction_id UUID;
+  ALTER TABLE international_transfers ADD COLUMN IF NOT EXISTS swift_bic TEXT;
+  ALTER TABLE international_transfers ADD COLUMN IF NOT EXISTS iban TEXT;
+  ALTER TABLE international_transfers ADD COLUMN IF NOT EXISTS beneficiary_address TEXT;
+  ALTER TABLE international_transfers ADD COLUMN IF NOT EXISTS reviewed_by TEXT;
+  ALTER TABLE international_transfers ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+  ALTER TABLE international_transfers ADD COLUMN IF NOT EXISTS review_note TEXT;
+  ALTER TABLE international_transfers ADD COLUMN IF NOT EXISTS effective_at TIMESTAMPTZ;
+  ALTER TABLE international_transfers ADD COLUMN IF NOT EXISTS amended_at TIMESTAMPTZ;
+  ALTER TABLE international_transfers ADD COLUMN IF NOT EXISTS amendment_reason TEXT;
 
   -- accounts (add typed aliases; original "balance" and "type" columns stay)
   ALTER TABLE accounts ADD COLUMN IF NOT EXISTS available_balance NUMERIC(15,2);

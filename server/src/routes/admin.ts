@@ -358,8 +358,11 @@ router.get('/pending-transfers', async (_req, res) => {
           JOIN customers c ON t.customer_id = c.id
           WHERE t.status = 'pending'
           ORDER BY t.created_at DESC`,
-      sql`SELECT it.id, it.customer_id, it.beneficiary_name, it.beneficiary_bank, it.swift_bic, it.iban,
-               it.destination_country, it.currency, it.amount, it.amount_in_currency, it.exchange_rate,
+      sql`SELECT it.id, it.customer_id, it.recipient_name AS beneficiary_name,
+               it.recipient_bank AS beneficiary_bank, it.recipient_account,
+               it.swift_bic, it.iban, it.beneficiary_address,
+               it.recipient_country AS destination_country, it.currency,
+               it.amount_usd AS amount, it.amount_in_currency, it.exchange_rate,
                it.purpose, it.narration, it.status, it.review_note, it.created_at,
                c.first_name, c.last_name, c.username
           FROM international_transfers it
@@ -385,15 +388,14 @@ router.post('/transfer-review', async (req, res) => {
     if (!txnId || !['approved', 'rejected'].includes(String(decision))) { res.status(400).json({ error: 'A transaction and valid decision are required' }); return; }
     if (Number.isNaN(effectiveDate.getTime()) || effectiveDate > new Date()) { res.status(400).json({ error: 'Effective date must be valid and cannot be in the future' }); return; }
     if (decision === 'approved' && effectiveAt && effectiveDate.getTime() < Date.now() - 60_000 && (!reason || reason.trim().length < 5)) { res.status(400).json({ error: 'A reason of at least 5 characters is required for a backdated transfer' }); return; }
-    const [txn] = await sql`SELECT * FROM transactions WHERE id = ${txnId} AND status = 'pending' AND category = 'transfer'`;
-    if (!txn) { res.status(404).json({ error: 'Pending transfer not found' }); return; }
-    const [sender] = await sql`SELECT first_name, last_name, account_number FROM customers WHERE id = ${txn.customer_id}`;
     await sql.begin(async (sql) => {
+      const [txn] = await sql`SELECT * FROM transactions WHERE id = ${txnId} AND status = 'pending' AND category = 'transfer' FOR UPDATE`;
+      if (!txn) throw new Error('Pending transfer not found');
+      const [sender] = await sql`SELECT first_name, last_name, account_number FROM customers WHERE id = ${txn.customer_id}`;
       if (decision === 'approved') {
-        const [acc] = await sql`SELECT * FROM accounts WHERE customer_id = ${txn.customer_id}`;
-        if (!acc || Number(acc.balance) < Number(txn.amount)) throw new Error('Insufficient balance to approve this transfer');
+        const [debited] = await sql`UPDATE accounts SET balance = balance - ${txn.amount}, available_balance = available_balance - ${txn.amount}, ledger_balance = ledger_balance - ${txn.amount}, updated_at = NOW() WHERE customer_id = ${txn.customer_id} AND balance >= ${txn.amount} RETURNING id`;
+        if (!debited) throw new Error('Insufficient balance to approve this transfer');
         await sql`UPDATE transactions SET status = 'completed', effective_at = ${effectiveDate}, amended_at = ${effectiveAt ? new Date() : null}, amendment_reason = ${reason?.trim() || null} WHERE id = ${txnId}`;
-        await sql`UPDATE accounts SET balance = balance - ${txn.amount}, available_balance = available_balance - ${txn.amount}, ledger_balance = ledger_balance - ${txn.amount}, updated_at = NOW() WHERE customer_id = ${txn.customer_id}`;
         if (txn.recipient_bank === 'Beacon Trust' && txn.recipient_account) {
           const [recipient] = await sql`SELECT * FROM customers WHERE account_number = ${txn.recipient_account}`;
           if (recipient) {
@@ -756,18 +758,33 @@ router.post('/reverse', async (req, res) => {
 });
 
 router.post('/intl-review', async (req, res) => {
-  const { intlId, decision, note } = req.body;
+  const { intlId, decision, note, effectiveAt, reason } = req.body as { intlId?: string; decision?: string; note?: string; effectiveAt?: string; reason?: string };
+  const adminId = req.session.userId;
+  const effectiveDate = effectiveAt ? new Date(effectiveAt) : new Date();
   try {
-    await sql`UPDATE international_transfers SET status = ${decision === 'approved' ? 'approved' : 'rejected'} WHERE id = ${intlId}`;
-    const [transfer] = await sql`SELECT * FROM international_transfers WHERE id = ${intlId}`;
+    if (!intlId || !['approved', 'rejected'].includes(String(decision))) { res.status(400).json({ error: 'A transfer and valid decision are required' }); return; }
+    if (!adminId) { res.status(401).json({ error: 'Admin session is required' }); return; }
+    if (Number.isNaN(effectiveDate.getTime()) || effectiveDate > new Date()) { res.status(400).json({ error: 'Effective date must be valid and cannot be in the future' }); return; }
+    if (decision === 'approved' && effectiveAt && effectiveDate.getTime() < Date.now() - 60_000 && (!reason || reason.trim().length < 5)) { res.status(400).json({ error: 'A reason of at least 5 characters is required for a backdated transfer' }); return; }
+    let transfer: Record<string, unknown> | undefined;
+    await sql.begin(async (sql) => {
+      const [locked] = await sql`SELECT * FROM international_transfers WHERE id = ${intlId} AND status = 'pending' FOR UPDATE`;
+      if (!locked) throw new Error('Pending international transfer not found');
+      transfer = locked as Record<string, unknown>;
+      if (decision === 'approved') {
+        const [debited] = await sql`UPDATE accounts SET balance = balance - ${locked.amount_usd}, available_balance = available_balance - ${locked.amount_usd}, ledger_balance = ledger_balance - ${locked.amount_usd}, updated_at = NOW() WHERE customer_id = ${locked.customer_id} AND balance >= ${locked.amount_usd} RETURNING id`;
+        if (!debited) throw new Error('Insufficient balance to approve this transfer');
+      }
+      await sql`UPDATE international_transfers SET status = ${decision as 'approved' | 'rejected'}, reviewed_by = ${adminId}, reviewed_at = NOW(), review_note = ${note?.trim() || null}, effective_at = ${decision === 'approved' ? effectiveDate : null}, amended_at = ${decision === 'approved' && effectiveAt ? new Date() : null}, amendment_reason = ${decision === 'approved' ? reason?.trim() || null : null} WHERE id = ${intlId}`;
+    });
     if (transfer) {
       const msg = decision === 'approved'
         ? `Your international transfer to ${transfer.recipient_name} has been approved`
         : `Your international transfer to ${transfer.recipient_name} was rejected${note ? ': ' + note : ''}`;
       await sql`INSERT INTO notifications (customer_id, title, message, type)
-        VALUES (${transfer.customer_id}, 'International Transfer Update', ${msg}, ${decision === 'approved' ? 'success' : 'error'})`;
+        VALUES (${transfer.customer_id as string}, 'International Transfer Update', ${msg}, ${decision === 'approved' ? 'success' : 'error'})`;
     }
-    await logAdminAudit(req.session.userId!, `intl_transfer_${decision}`, 'success', { intlId });
+    await logAdminAudit(adminId, `intl_transfer_${decision}`, 'success', { intlId, effectiveAt: effectiveDate.toISOString(), reason: reason || null });
     res.json({ success: true });
   } catch (err: unknown) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Error' });

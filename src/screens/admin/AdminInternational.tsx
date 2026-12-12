@@ -15,7 +15,7 @@ import { bankingApi } from '@/lib/api';
 import { formatCurrency, formatDate, cn } from '@/lib/utils';
 
 export function AdminInternationalPage() {
-  const { data: transfers = [], isLoading } = useAdminPendingTransfers();
+  const { data: transfers = [], isLoading, isError, error, refetch } = useAdminPendingTransfers();
   const toast = useToast();
   const queryClient = useQueryClient();
   const [viewing, setViewing] = useState<PendingTransfer | null>(null);
@@ -33,7 +33,7 @@ export function AdminInternationalPage() {
     if (!reviewing) return;
     setLoading(true);
     try {
-      if (reviewing.kind === 'international') await bankingApi.reviewIntlTransfer(reviewing.id, decision, note);
+      if (reviewing.kind === 'international') await bankingApi.reviewIntlTransfer(reviewing.id, decision, note, effectiveAt || undefined, reason);
       else await bankingApi.reviewTransfer(reviewing.id, decision, effectiveAt || undefined, reason, note);
       toast.success(decision === 'approved' ? 'Transfer approved' : 'Transfer rejected', `Transfer ${decision}`);
       queryClient.invalidateQueries({ queryKey: ['admin-pending-transfers'] });
@@ -59,7 +59,13 @@ export function AdminInternationalPage() {
         </p>
       </div>
 
-      {isLoading ? (
+      {isError ? (
+        <Card className="p-6 border-danger-200 dark:border-danger-900/40">
+          <p className="font-semibold text-danger-700 dark:text-danger-300">Pending transfers could not be loaded.</p>
+          <p className="mt-1 text-sm text-slate-500">{(error as Error)?.message || 'Please try again.'}</p>
+          <Button className="mt-4" variant="secondary" onClick={() => refetch()}>Retry</Button>
+        </Card>
+      ) : isLoading ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(4)].map((_, i) => <SkeletonCard key={i} />)}
         </div>
@@ -247,7 +253,7 @@ export function AdminInternationalPage() {
             </div>
           )}
           <Input label="Review Note (Optional)" placeholder="Add a note for the customer" value={note} onChange={(e) => setNote(e.target.value)} />
-          {reviewing?.kind === 'transaction' && decision === 'approved' && <>
+          {decision === 'approved' && <>
             <Input label="Effective date (optional)" type="datetime-local" value={effectiveAt} onChange={(e) => setEffectiveAt(e.target.value)} />
             <Textarea label="Backdate reason" placeholder="Required when the effective date is in the past" value={reason} onChange={(e) => setReason(e.target.value)} />
           </>}
