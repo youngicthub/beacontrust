@@ -254,7 +254,7 @@ export function SupportPage() {
     { q: 'How long do transfers take?', a: 'Internal transfers to other Beacon Trust customers are instant. Local transfers to other banks typically complete within seconds.' },
     { q: 'How do I generate a bank statement?', a: 'Log in to your account, go to Statements, select your date range, and download as PDF or CSV.' },
     { q: 'Is my money insured?', a: 'Yes. Beacon Trust is a fully licensed international bank operating across 18 countries. Deposits are insured up to regulatory limits in each jurisdiction.' },
-    { q: 'How do I contact customer support?', a: 'You can reach us via the in-app chat, email at hello@beacontrust.bank, or phone at +1 (800) 232-2661. We are available 24/7.' },
+    { q: 'How do I contact customer support?', a: 'You can reach us via the in-app chat, email at beacontrustbank8@gmail.com, or phone at +1 (800) 232-2661. We are available 24/7.' },
     { q: 'Can I have multiple accounts?', a: 'Yes. You can open both a current and savings account, and business customers can create multiple business accounts.' },
   ];
   return (

@@ -194,7 +194,7 @@ export function PrivacyPage() {
         { heading: 'How We Use Your Information', body: 'Your information is used to verify your identity, process transactions, prevent fraud, provide customer support, comply with regulatory requirements, and improve our products and services. We never sell your personal data to third parties.' },
         { heading: 'Data Security', body: 'We employ industry-standard security measures including 256-bit encryption, multi-factor authentication, and regular security audits. Access to your data is restricted to authorized personnel only, on a need-to-know basis.' },
         { heading: 'Data Retention', body: 'We retain your personal information for as long as your account is active or as necessary to comply with legal obligations, resolve disputes, and enforce our agreements. You may request deletion of your data subject to legal requirements.' },
-        { heading: 'Your Rights', body: 'You have the right to access, correct, or delete your personal information. You can also opt out of marketing communications at any time. To exercise these rights, contact our data protection officer at privacy@beacontrust.bank.' },
+        { heading: 'Your Rights', body: 'You have the right to access, correct, or delete your personal information. You can also opt out of marketing communications at any time. To exercise these rights, contact our data protection officer at beacontrustbank8@gmail.com.' },
         { heading: 'Cookies', body: 'We use cookies to improve your browsing experience, analyze traffic, and personalize content. You can control cookies through your browser settings. See our Cookie Policy for details.' },
       ]}
     />

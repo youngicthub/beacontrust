@@ -50,7 +50,7 @@ export const IMAGES = {
 export const BANK_INFO = {
   name: 'Beacon Trust',
   tagline: 'Banking that moves with you',
-  email: 'hello@beacontrust.bank',
+  email: 'beacontrustbank8@gmail.com',
   phone: '+1 (800) BEACON-1',
   address: 'Beacon Trust Tower, 1209 Orange Street, Wilmington, Delaware, USA',
   swift: 'BECTUS33XXX',
